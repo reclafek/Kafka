@@ -90,3 +90,59 @@ ASP.NET Core Web API
 
 The project is an educational exercise focused on integrating Apache Kafka with .NET applications and understanding asynchronous messaging, producers, consumers and consumer groups.
 
+
+
+\## Running Kafka with Docker
+
+
+
+The repository includes a `docker-compose.yml` file that defines the Kafka broker configuration.
+
+
+
+To start Kafka, open a terminal in the directory containing `docker-compose.yml` and run:
+
+
+
+```powershell
+
+docker compose up -d
+
+```
+
+
+
+Docker will download the `apache/kafka:4.1.1` image if it is not already available locally and start the Kafka container.
+
+
+
+To verify that the container is running:
+
+
+
+```powershell
+
+docker ps
+
+```
+
+
+
+To stop Kafka:
+
+
+
+```powershell
+
+docker compose down
+
+```
+
+
+
+The Kafka broker is available at:
+
+
+
+`localhost:9092`
+

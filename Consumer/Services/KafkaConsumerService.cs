@@ -15,7 +15,7 @@ public class KafkaConsumerService : BackgroundService
     private readonly ConsumerConfig _config = new()
     {
         BootstrapServers = "localhost:9092",
-        GroupId = "orders-consumer-group1",
+        GroupId = "orders-consumer-group",
         AutoOffsetReset = AutoOffsetReset.Earliest
     };
     private IConsumer<Ignore, string> CreateConsumer()
