@@ -1,96 +1,96 @@
-# \# Apache Kafka with .NET 8
+\# Apache Kafka with .NET 8
 
-# 
 
-# A practical project demonstrating asynchronous communication between .NET applications using Apache Kafka.
 
-# 
+A practical project demonstrating asynchronous communication between .NET applications using Apache Kafka.
 
-# \## Project Overview
 
-# 
 
-# The solution contains two applications:
+\## Project Overview
 
-# 
 
-# \- \*\*Producer\*\* – ASP.NET Core Web API that accepts HTTP requests and publishes order messages to Kafka.
 
-# \- \*\*Consumer\*\* – .NET Worker Service that runs in the background, consumes messages from Kafka and processes them.
+The solution contains two applications:
 
-# 
 
-# \## Technologies
 
-# 
+\- \*\*Producer\*\* – ASP.NET Core Web API that accepts HTTP requests and publishes order messages to Kafka.
 
-# \- C# / .NET 8
+\- \*\*Consumer\*\* – .NET Worker Service that runs in the background, consumes messages from Kafka and processes them.
 
-# \- ASP.NET Core Web API
 
-# \- Apache Kafka 4.1.1
 
-# \- Confluent.Kafka
+\## Technologies
 
-# \- Docker Desktop
 
-# \- JSON serialization
 
-# 
+\- C# / .NET 8
 
-# \## Architecture
+\- ASP.NET Core Web API
 
-# 
+\- Apache Kafka 4.1.1
 
-# ```text
+\- Confluent.Kafka
 
-# HTTP Client (Swagger)
+\- Docker Desktop
 
-# &#x20;       |
+\- JSON serialization
 
-# &#x20;       v
 
-# ASP.NET Core Web API
 
-# &#x20;    Producer
+\## Architecture
 
-# &#x20;       |
 
-# &#x20;       v
 
-# &#x20;  Apache Kafka
+```text
 
-# &#x20;  Topic: orders
+HTTP Client (Swagger)
 
-# &#x20;       |
+&#x20;       |
 
-# &#x20;       v
+&#x20;       v
 
-# &#x20; Worker Service
+ASP.NET Core Web API
 
-# &#x20;    Consumer
+&#x20;    Producer
 
-# ```
+&#x20;       |
 
-# 
+&#x20;       v
 
-# \## Kafka Configuration
+&#x20;  Apache Kafka
 
-# 
+&#x20;  Topic: orders
 
-# \- Topic: `orders`
+&#x20;       |
 
-# \- Partitions: 3
+&#x20;       v
 
-# \- Replication Factor: 1
+&#x20; Worker Service
 
-# \- Bootstrap Server: `localhost:9092`
+&#x20;    Consumer
 
-# 
+```
 
-# \## Purpose
 
-# 
 
-# The project is an educational exercise focused on integrating Apache Kafka with .NET applications and understanding asynchronous messaging, producers, consumers and consumer groups.
+\## Kafka Configuration
+
+
+
+\- Topic: `orders`
+
+\- Partitions: 3
+
+\- Replication Factor: 1
+
+\- Bootstrap Server: `localhost:9092`
+
+
+
+\## Purpose
+
+
+
+The project is an educational exercise focused on integrating Apache Kafka with .NET applications and understanding asynchronous messaging, producers, consumers and consumer groups.
 
