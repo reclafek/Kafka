@@ -42,8 +42,6 @@ The solution contains two applications:
 
 
 
-```text
-
 HTTP Client (Swagger)
 
 &#x20;       |
@@ -69,8 +67,6 @@ ASP.NET Core Web API
 &#x20; Worker Service
 
 &#x20;    Consumer
-
-```
 
 
 
