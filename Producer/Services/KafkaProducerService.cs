@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Producer.Services;
 
-public class KafkaProducerService : IKafkaProducerService
+public class KafkaProducerService : IKafkaProducerService, IDisposable
 {
     private readonly IProducer<Null, string> _producer; //without key, only value is sent to Kafka
 
@@ -16,7 +16,8 @@ public class KafkaProducerService : IKafkaProducerService
         };
 
         _producer = new ProducerBuilder<Null, string>(config).Build();
-    }
+    }    
+
     public async Task ProduceAsync(OrderCreated order, CancellationToken cancellationToken)
     {
         var message = new Message<Null, string>
@@ -25,5 +26,9 @@ public class KafkaProducerService : IKafkaProducerService
         };
 
         await _producer.ProduceAsync("orders", message, cancellationToken);
+    }
+    public void Dispose()
+    {
+        _producer.Dispose();
     }
 }

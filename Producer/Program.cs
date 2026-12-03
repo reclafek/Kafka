@@ -6,7 +6,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();  // Register KafkaProducerService as a singleton service to all HTTP requests. This ensures that the same instance of KafkaProducerService is used throughout the application's lifetime, which is important for maintaining a single Kafka producer instance and avoiding resource leaks.
@@ -20,8 +19,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
-app.UseAuthorization();
 
 app.MapControllers();
 
