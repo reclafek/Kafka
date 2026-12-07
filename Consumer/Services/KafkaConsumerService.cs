@@ -6,18 +6,22 @@ namespace Consumer.Services;
 
 public class KafkaConsumerService : BackgroundService
 {
+    private readonly ConsumerConfig _config;
     private readonly ILogger<KafkaConsumerService> _logger;
 
-    public KafkaConsumerService(ILogger<KafkaConsumerService> logger)
+    public KafkaConsumerService(
+        ILogger<KafkaConsumerService> logger, IConfiguration configuration)
     {
         _logger = logger;
-    }
-    private readonly ConsumerConfig _config = new()
-    {
-        BootstrapServers = "localhost:9092",
-        GroupId = "orders-consumer-group",
-        AutoOffsetReset = AutoOffsetReset.Earliest
-    };
+        _config = new ConsumerConfig
+        {
+            BootstrapServers = configuration["Kafka:BootstrapServers"],
+            GroupId = configuration["Kafka:GroupId"],
+            AutoOffsetReset = Enum.Parse<AutoOffsetReset>(configuration["Kafka:AutoOffsetReset"]!),
+            ReconnectBackoffMs = configuration.GetValue<int>("Kafka:ReconnectBackoffMs"),
+            ReconnectBackoffMaxMs = configuration.GetValue<int>("Kafka:ReconnectBackoffMaxMs")
+        };
+    }    
     private IConsumer<Ignore, string> CreateConsumer()
     {
         return new ConsumerBuilder<Ignore, string>(_config).Build();

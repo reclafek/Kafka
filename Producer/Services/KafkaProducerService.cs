@@ -8,11 +8,11 @@ public class KafkaProducerService : IKafkaProducerService, IDisposable
 {
     private readonly IProducer<Null, string> _producer; //without key, only value is sent to Kafka
 
-    public KafkaProducerService()
+    public KafkaProducerService(IConfiguration configuration)
     {
         var config = new ProducerConfig
         {
-            BootstrapServers = "localhost:9092"  //broker address
+            BootstrapServers = configuration["Kafka:BootstrapServers"]  //broker address
         };
 
         _producer = new ProducerBuilder<Null, string>(config).Build();
