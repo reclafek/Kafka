@@ -8,14 +8,14 @@ public class KafkaConsumerService : BackgroundService
 {    
     private readonly ILogger<KafkaConsumerService> _logger;
     private readonly ConsumerConfig _configConsumer;
-    private readonly ProducerConfig _configProducer;
+    private readonly ProducerConfig _configProducerDLQ;
     private IConsumer<Ignore, string> CreateConsumer()
     {
         return new ConsumerBuilder<Ignore, string>(_configConsumer).Build();
     }
     private IProducer<Null, string> CreateProducer()
     {        
-        return new ProducerBuilder<Null, string>(_configProducer).Build();
+        return new ProducerBuilder<Null, string>(_configProducerDLQ).Build();
     }
     private void ProcessOrder(OrderCreated order)
     {
@@ -40,7 +40,7 @@ public class KafkaConsumerService : BackgroundService
             ReconnectBackoffMs = configuration.GetValue<int>("Kafka:ReconnectBackoffMs"),
             ReconnectBackoffMaxMs = configuration.GetValue<int>("Kafka:ReconnectBackoffMaxMs")
         };
-        _configProducer = new ProducerConfig
+        _configProducerDLQ = new ProducerConfig
         {
             BootstrapServers = configuration["Kafka:BootstrapServers"]
         }; 
@@ -51,7 +51,8 @@ public class KafkaConsumerService : BackgroundService
         return Task.Run(async () =>
         {
             using var consumer = CreateConsumer();
-            using var producer = CreateProducer();
+            using var producerDLQ = CreateProducer();
+            using var producerNotification = CreateProducer();
 
             consumer.Subscribe("orders");
 
@@ -76,6 +77,18 @@ public class KafkaConsumerService : BackgroundService
                     try
                     {
                         ProcessOrder(order);
+                        
+                        var notificationMessage = new Message<Null, string>
+                        {
+                            Value = JsonSerializer.Serialize(new PaymentSucceeded
+                            {
+                                OrderId = order.OrderId,
+                                Customer = order.Customer,
+                                Amount = order.Amount
+                            })
+                        };
+                        await producerNotification.ProduceAsync("payment-events", notificationMessage, stoppingToken);
+
                         consumer.Commit(result);
                         break;
                     }
@@ -95,7 +108,7 @@ public class KafkaConsumerService : BackgroundService
                     {
                         Value = result.Message.Value
                     };
-                    await producer.ProduceAsync("orders.DLQ", deadLetterMessage, stoppingToken);
+                    await producerDLQ.ProduceAsync("orders.DLQ", deadLetterMessage, stoppingToken);
                     consumer.Commit(result);  //commit the partition offset to avoid reprocessing the failed message
 
                     _logger.LogError(

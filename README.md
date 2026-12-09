@@ -1,152 +1,141 @@
-# Apache Kafka with .NET
+# Apache Kafka – .NET Microservices
 
-A practical project demonstrating asynchronous communication between .NET applications using Apache Kafka.
-
-## Project Overview
-
-The solution contains three applications:
-
-- **ProducerOrdersService** – ASP.NET Core Web API that accepts HTTP requests and publishes order messages to Kafka.
-- **ConsumerPaymentService** – .NET Worker Service that consumes order messages and simulates payment processing.
-- **ConsumerNotificationService** – .NET Worker Service that independently consumes order messages using a separate Consumer Group.
-
-The project also demonstrates error handling with retry logic and a Dead Letter Queue (DLQ).
-
-## Technologies
-
-- C# / .NET 8
-- C# / .NET 10
-- ASP.NET Core Web API
-- .NET Worker Service
-- Apache Kafka 4.1.1
-- Confluent.Kafka
-- Docker Desktop
-- JSON serialization
-- Dependency Injection
-- BackgroundService
+A practical project demonstrating asynchronous communication between independent .NET services using Apache Kafka.
 
 ## Architecture
 
-```text
-                    HTTP Client
-                      (Swagger)
-                         |
-                         v
-                ProducerOrdersService
-                    ASP.NET Core
-                         |
-                         v
-                    Apache Kafka
-                         |
-                    Topic: orders
-                         |
-               +---------+---------+
-               |                   |
-               v                   v
-      ConsumerPaymentService   ConsumerNotificationService
-          Consumer Group 1         Consumer Group 2
-               |
-               | Processing failure
-               | (3 attempts)
-               v
-             orders.DLQ
-               |
-               v
-       ConsumerDLQService
-       (planned - not implemented yet)
-```
+The solution consists of four independent services:
 
-Each Consumer Group independently receives messages published to the `orders` topic.
+| Service | Description |
+|---|---|
+| **ProducerOrdersService** | ASP.NET Core Web API that publishes orders to Kafka. |
+| **ConsumerPaymentService** | Worker Service that consumes orders, processes payments, handles retries and publishes payment events or failed messages to the DLQ. |
+| **ConsumerNotificationService** | Worker Service that consumes successful payment events and simulates sending notifications. |
+| **ConsumerDLQService** | Worker Service that consumes messages from the Dead Letter Queue. |
 
-## Kafka Configuration
+### Message flow
 
-| Topic | Partitions | Replication Factor |
-|---|---:|---:|
-| `orders` | 3 | 1 |
-| `orders.DLQ` | 3 | 1 |
+**Successful payment**
 
-- Bootstrap Server: `localhost:9092`
-- Kafka image: `apache/kafka:4.1.1`
-- Message format: JSON
+1. `ProducerOrdersService` publishes an order to `orders`.
+2. `ConsumerPaymentService` consumes and processes the order.
+3. After successful processing, it publishes a `PaymentSucceeded` event to `payment-events`.
+4. `ConsumerNotificationService` consumes the event and simulates sending a notification.
+5. The original order message is committed after successful publication of the payment event.
 
-## Error Handling and Dead Letter Queue
+**Failed payment**
 
-`ConsumerPaymentService` implements a retry mechanism for failed message processing.
+1. `ProducerOrdersService` publishes an order to `orders`.
+2. `ConsumerPaymentService` consumes and attempts to process the order.
+3. If processing fails, the service retries up to three times.
+4. After the maximum number of failed attempts, the original message is published to `orders.DLQ`.
+5. The original message offset is committed after successful publication to the DLQ.
+6. `ConsumerDLQService` consumes the failed message.
 
-- Each message can be processed up to 3 times.
-- If all attempts fail, the original message is published to `orders.DLQ`.
-- The original message offset is committed only after successful publication to the DLQ.
-- Messages in the DLQ remain available for further processing according to Kafka retention settings.
+## Kafka Topics
 
-A dedicated `ConsumerDLQService` is planned to consume and handle messages from `orders.DLQ`.
+The Docker Compose initialization service automatically creates the following topics:
 
-## Running Kafka with Docker
+| Topic | Partitions | Replication Factor | Purpose |
+|---|---:|---:|---|
+| `orders` | 3 | 1 | Incoming orders |
+| `payment-events` | 3 | 1 | Successful payment events |
+| `orders.DLQ` | 3 | 1 | Messages that could not be processed |
 
-The repository includes a `docker-compose.yml` file defining the Kafka broker and initialization service.
+Each consumer service uses its own Consumer Group.
 
-To start Kafka, open a terminal in the directory containing `docker-compose.yml` and run:
+## Technologies
+
+- Apache Kafka 4.1.1
+- Confluent.Kafka for .NET
+- C# and .NET
+- ASP.NET Core Web API
+- Worker Services and `BackgroundService`
+- Dependency Injection
+- JSON serialization
+- Docker and Docker Compose
+- Visual Studio
+
+## Running the project
+
+### 1. Start Kafka
+
+Make sure Docker Desktop is running.
+
+From the solution directory, execute:
 
 ```powershell
 docker compose up -d
 ```
 
-Docker will download the `apache/kafka:4.1.1` image if it is not already available locally and start the Kafka container.
+Docker Compose starts the Kafka broker and the initialization service.
 
-The `kafka-init` service waits for the broker to become available and automatically creates the required topics:
+The initialization service waits for Kafka to become available and creates the required topics.
 
-- `orders`
-- `orders.DLQ`
+It is a one-shot service, so its expected status after successful initialization is `Exited (0)`.
 
-Both topics are created with 3 partitions and replication factor 1.
+### 2. Run the .NET services
 
-The initialization service is a one-shot container. Its expected status after successful initialization is `Exited (0)`.
+Start the following projects:
 
-To verify the running containers:
+- ProducerOrdersService
+- ConsumerPaymentService
+- ConsumerNotificationService
+- ConsumerDLQService
 
-```powershell
-docker ps
-```
+The Producer exposes an HTTP API for publishing orders. The consumer services run in the background and process messages independently.
 
-To inspect all Compose services, including the initialization service:
+## Retry and Dead Letter Queue
 
-```powershell
-docker compose ps -a
-```
+`ConsumerPaymentService` implements a basic retry mechanism.
 
-To stop Kafka:
+- Maximum processing attempts: **3**
+- Retry delay: **3 seconds**
+- After the maximum number of failed attempts, the original message is published to `orders.DLQ`.
+- The source message offset is committed only after successful publication to the DLQ.
 
-```powershell
-docker compose down
-```
+This approach provides at-least-once processing semantics. In some failure scenarios, a message or event may be processed more than once.
 
-The Kafka broker is available at:
+## Docker storage configuration
 
-`localhost:9092`
+Kafka runs without a persistent Docker volume.
 
-## Data Persistence
-
-Kafka runs without a persistent Docker volume. This is an intentional decision for this educational project.
+This is an intentional decision because the project is used as a learning and testing environment.
 
 Kafka data is stored in the container filesystem. Recreating the Kafka container may result in the loss of:
 
 - Topics
 - Messages
-- Consumer Group offsets
+- Consumer offsets
 
-When a new broker starts, the `kafka-init` service automatically recreates the required topics.
+The `kafka-init` service automatically recreates the required topics when a new Kafka broker starts.
 
-This configuration is sufficient for the project's testing environment, where data persistence between container recreations is not required.
+## Project structure
 
-## Purpose
+```text
+Kafka/
+│
+├── docker-compose.yml
+│
+├── ProducerOrdersService/
+│
+├── ConsumerPaymentService/
+│
+├── ConsumerNotificationService/
+│
+└── ConsumerDLQService/
+```
 
-The project is an educational exercise focused on integrating Apache Kafka with .NET applications and understanding:
+## Learning objectives
 
-- Asynchronous messaging
-- Producers and Consumers
-- Topics and Partitions
-- Consumer Groups
-- Offset management
-- JSON serialization
-- Retry mechanisms
-- Dead Letter Queues (DLQ)
-- Docker-based Kafka configuration
+This project demonstrates:
+
+- Publishing and consuming messages with Apache Kafka.
+- Using multiple independent Consumer Groups.
+- Asynchronous communication between microservices.
+- Processing JSON messages.
+- Implementing retry mechanisms.
+- Handling failed messages using a Dead Letter Queue.
+- Publishing business events after successful processing.
+- Managing Kafka consumers and producers in .NET Worker Services.
+- Running Kafka in Docker Compose.

@@ -1,4 +1,4 @@
-﻿namespace ConsumerNotificationService.Models;
+﻿namespace ConsumerDLQService.Models;
 
 public class OrderCreated
 {

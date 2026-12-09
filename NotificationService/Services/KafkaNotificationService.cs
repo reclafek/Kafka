@@ -32,13 +32,13 @@ public class KafkaNotificationService : BackgroundService
         {
             using var consumer = CreateConsumer();
 
-            consumer.Subscribe("orders");
+            consumer.Subscribe("payment-events");
 
             while (!stoppingToken.IsCancellationRequested)
             {
                 var result = consumer.Consume(stoppingToken);
 
-                var order = JsonSerializer.Deserialize<OrderCreated>(
+                var payment = JsonSerializer.Deserialize<PaymentSucceeded>(
                     result.Message.Value,
                     new JsonSerializerOptions
                     {
@@ -46,11 +46,11 @@ public class KafkaNotificationService : BackgroundService
                     }
                     );
 
-                if (order is not null)
+                if (payment is not null)
                 {
                     _logger.LogInformation(
-                        "Notification sent for OrderId: {OrderId}, Customer: {Customer}",
-                        order.OrderId, order.Customer);
+                        "Notification sent for OrderId: {OrderId}, Customer: {Customer}, Amount: {Amount}",
+                        payment.OrderId, payment.Customer, payment.Amount);
                 }
             }
         }, stoppingToken);

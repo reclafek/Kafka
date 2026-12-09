@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Consumer/ConsumerPaymentService.csproj" />
+  <Project Path="ConsumerDLQService/ConsumerDLQService.csproj" Id="76577749-ca79-49ee-b132-236ea53ae4fe" />
   <Project Path="NotificationService/ConsumerNotificationService.csproj" Id="98131721-02ec-4f20-a0d4-d9daa0730f9c" />
   <Project Path="Producer/ProducerOrdersService.csproj" />
 </Solution>
