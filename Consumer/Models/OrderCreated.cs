@@ -1,4 +1,4 @@
-﻿namespace Consumer.Models;  
+﻿namespace ConsumerPaymentService.Models;  
 
 public class OrderCreated
 {

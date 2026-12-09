@@ -1,4 +1,4 @@
-using Consumer.Services;
+using ConsumerPaymentService.Services;
 
 var builder = Host.CreateApplicationBuilder(args);
 

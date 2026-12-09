@@ -1,4 +1,4 @@
-using Producer.Services;
+using ProducerOrdersService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

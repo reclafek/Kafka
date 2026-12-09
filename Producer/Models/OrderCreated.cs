@@ -1,4 +1,4 @@
-﻿namespace Producer.Models;
+﻿namespace ProducerOrdersService.Models;
 
 public class OrderCreated
 {

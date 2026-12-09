@@ -1,6 +1,6 @@
-﻿using Producer.Models;
+﻿using ProducerOrdersService.Models;
 
-namespace Producer.Services
+namespace ProducerOrdersService.Services
 {
     public interface IKafkaProducerService
     {
