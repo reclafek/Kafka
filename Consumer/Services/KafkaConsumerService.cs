@@ -7,6 +7,7 @@ namespace ConsumerPaymentService.Services;
 public class KafkaConsumerService : BackgroundService
 {    
     private readonly ILogger<KafkaConsumerService> _logger;
+    private readonly IPaymentProcessor _paymentProcessor;
     private readonly ConsumerConfig _configConsumer;
     private readonly ProducerConfig _configProducerDLQ;
     private IConsumer<Ignore, string> CreateConsumer()
@@ -17,20 +18,13 @@ public class KafkaConsumerService : BackgroundService
     {        
         return new ProducerBuilder<Null, string>(_configProducerDLQ).Build();
     }
-    private void ProcessOrder(OrderCreated order)
-    {
-        if (order.OrderId == 999)
-        {
-            throw new Exception("Simulated payment processing error.");
-        };
-        _logger.LogInformation(
-            "OrderId: {OrderId}, Customer: {Customer}, Amount: {Amount}",
-            order.OrderId, order.Customer, order.Amount);
-    }    
+    
     public KafkaConsumerService(
+        IPaymentProcessor paymentProcessor,
         ILogger<KafkaConsumerService> logger, IConfiguration configuration)
     {
         _logger = logger;
+        _paymentProcessor = paymentProcessor;
         _configConsumer = new ConsumerConfig
         {
             BootstrapServers = configuration["Kafka:BootstrapServers"],
@@ -76,7 +70,7 @@ public class KafkaConsumerService : BackgroundService
                 {
                     try
                     {
-                        ProcessOrder(order);
+                        _paymentProcessor.ProcessOrder(order);
                         
                         var notificationMessage = new Message<Null, string>
                         {

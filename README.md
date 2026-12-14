@@ -54,6 +54,8 @@ Each consumer service uses its own Consumer Group.
 - Dependency Injection
 - JSON serialization
 - Docker and Docker Compose
+- xUnit
+- Moq
 - Visual Studio
 
 ## Running the project
@@ -96,6 +98,47 @@ The Producer exposes an HTTP API for publishing orders. The consumer services ru
 
 This approach provides at-least-once processing semantics. In some failure scenarios, a message or event may be processed more than once.
 
+## Testing
+
+The solution includes unit tests and integration tests.
+
+### Unit tests
+
+The unit tests cover:
+
+- `ConsumerPaymentService.Tests`
+  - Successful payment processing.
+  - Handling of a simulated payment processing failure.
+- `ProducerOrdersService.Tests`
+  - Returning `202 Accepted` after successfully publishing an order.
+  - Propagating an exception when message publishing fails.
+
+The tests use xUnit and Moq.
+
+### Integration tests
+
+`Kafka.IntegrationTests` verifies the HTTP API interaction with `ProducerOrdersService`.
+
+Two scenarios have been tested:
+
+**Successful order processing**
+
+- An order with `OrderId = 1` is submitted.
+- The API returns `202 Accepted`.
+- The payment is processed successfully.
+- A `PaymentSucceeded` event is published to `payment-events`.
+- `ConsumerNotificationService` receives the event and logs the notification.
+
+**Failed order processing**
+
+- An order with `OrderId = 999` is submitted.
+- The API returns `202 Accepted`.
+- Payment processing fails after three attempts.
+- The original message is published to `orders.DLQ`.
+- `ConsumerDLQService` receives and processes the failed message.
+
+The asynchronous processing flow is verified using the service logs.
+
 ## Docker storage configuration
 
 Kafka runs without a persistent Docker volume.
@@ -118,12 +161,15 @@ Kafka/
 ├── docker-compose.yml
 │
 ├── ProducerOrdersService/
-│
 ├── ConsumerPaymentService/
-│
 ├── ConsumerNotificationService/
+├── ConsumerDLQService/
 │
-└── ConsumerDLQService/
+├── ProducerOrdersService.Tests/
+├── ConsumerPaymentService.Tests/
+│
+└── IntegrationTests/
+    └── Kafka.IntegrationTests/
 ```
 
 ## Learning objectives
@@ -138,4 +184,5 @@ This project demonstrates:
 - Handling failed messages using a Dead Letter Queue.
 - Publishing business events after successful processing.
 - Managing Kafka consumers and producers in .NET Worker Services.
+- Writing unit and integration tests.
 - Running Kafka in Docker Compose.

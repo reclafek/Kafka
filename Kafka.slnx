@@ -1,4 +1,11 @@
 <Solution>
+  <Folder Name="/IntegrationTests/">
+    <Project Path="Kafka.IntegrationTests/Kafka.IntegrationTests.csproj" Id="b7c6d6a8-8120-488c-893a-5891d3d4d3a4" />
+  </Folder>
+  <Folder Name="/UnitTests/">
+    <Project Path="ConsumerPaymentService.Test/ConsumerPaymentService.Test.csproj" Id="b5f85783-5ae3-4df8-adce-ed049e748b92" />
+    <Project Path="ProducerOrdersService.Tests/ProducerOrdersService.Tests.csproj" Id="a2b78184-8a0f-462f-8bb7-b7526a53c600" />
+  </Folder>
   <Project Path="Consumer/ConsumerPaymentService.csproj" />
   <Project Path="ConsumerDLQService/ConsumerDLQService.csproj" Id="76577749-ca79-49ee-b132-236ea53ae4fe" />
   <Project Path="NotificationService/ConsumerNotificationService.csproj" Id="98131721-02ec-4f20-a0d4-d9daa0730f9c" />
